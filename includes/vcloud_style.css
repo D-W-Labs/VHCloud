@@ -168,23 +168,23 @@ body {
 .brutal-logo {
     background: var(--ink);
     color: var(--yellow);
-    height: 38px;
-    padding: 0 12px 0 6px;
+    height: 46px;
+    padding: 0 12px 0 8px;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     font-weight: 700;
-    font-size: 21px;
-    letter-spacing: 0.04em;
+    font-size: 18px;
+    letter-spacing: 0.03em;
     box-shadow: 4px 4px 0 var(--pink);
 }
 
 .brutal-logo-img {
-    width: 26px;
-    height: 26px;
-    object-fit: cover;
-    border: 2px solid var(--yellow);
-    background: var(--bg);
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+    border: none;
+    background: transparent;
     display: block;
     flex-shrink: 0;
 }
@@ -1306,14 +1306,14 @@ pre {
     }
 
     .brutal-logo {
-        height: 44px;
-        font-size: 23px;
-        padding: 0 14px 0 8px;
+        height: 56px;
+        font-size: 22px;
+        padding: 0 16px 0 10px;
     }
 
     .brutal-logo-img {
-        width: 30px;
-        height: 30px;
+        width: 46px;
+        height: 46px;
     }
 
     .brutal-live-pill {
