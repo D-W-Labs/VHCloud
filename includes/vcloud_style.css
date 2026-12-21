@@ -130,7 +130,7 @@ html {
 
 body {
     margin: 0;
-    padding: 12px 12px calc(134px + env(safe-area-inset-bottom));
+    padding: calc(12px + env(safe-area-inset-top)) 12px calc(134px + env(safe-area-inset-bottom));
     background: var(--bg);
     background-image:
         linear-gradient(to right, rgba(30, 58, 138, 0.1) 1px, transparent 1px),
@@ -140,6 +140,10 @@ body {
     color: var(--ink);
     line-height: 1.35;
     min-height: 100dvh;
+}
+
+body.is-android-apk {
+    padding-top: max(36px, calc(12px + env(safe-area-inset-top)));
 }
 
 .container {

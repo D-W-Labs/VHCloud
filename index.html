@@ -43,7 +43,7 @@
             <button type="button" class="blk sq" onclick="document.getElementById('apkInstallBanner').style.display='none'" aria-label="Dismiss" style="padding:5px 8px;font-size:12px;">×</button>
         </div>
     </div>
-    <script>if (window.AndroidQR) { var b = document.getElementById('apkInstallBanner'); if (b) b.style.display = 'none'; }</script>
+    <script>if (window.AndroidQR) { document.body.classList.add('is-android-apk'); var b = document.getElementById('apkInstallBanner'); if (b) b.style.display = 'none'; }</script>
 
     <div id="noConfigInfo" style="display: none;"></div>
 

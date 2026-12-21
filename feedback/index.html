@@ -90,6 +90,7 @@
 </div>
 
 <script>
+    if (window.AndroidQR) { document.body.classList.add('is-android-apk'); }
     const REPO_ISSUES_URL = 'https://github.com/D-W-Labs/VHCloud/issues/new';
     let reportType = 'bug';
 
