@@ -3530,7 +3530,12 @@ function filterAllSettings(rawQuery) {
             const anyVis = Array.from(g.querySelectorAll('.timing-box')).some(b => !b.classList.contains('search-hidden'));
             g.classList.toggle('search-hidden', !anyVis);
         });
-        card.classList.toggle('search-hidden', Boolean(q) && cardMatches === 0);
+        if (q) {
+            card.classList.toggle('section-hidden', cardMatches === 0);
+            card.classList.toggle('search-hidden', cardMatches === 0);
+        } else {
+            card.classList.remove('search-hidden');
+        }
         totalMatches += cardMatches;
     });
 
@@ -3538,13 +3543,22 @@ function filterAllSettings(rawQuery) {
     if (visualCard) {
         const visualKeywords = 'visual profile fov offset color quickbot';
         const matchVisual = !q || visualKeywords.includes(q);
-        visualCard.classList.toggle('search-hidden', Boolean(q) && !matchVisual);
+        if (q) {
+            visualCard.classList.toggle('section-hidden', !matchVisual);
+            visualCard.classList.toggle('search-hidden', !matchVisual);
+        } else {
+            visualCard.classList.remove('search-hidden');
+        }
         if (q && matchVisual) totalMatches++;
     }
 
     document.querySelectorAll('[data-section-card="profile"], [data-section-card="actions"], [data-section-card="pinned"]').forEach(card => {
         card.classList.toggle('search-hidden', Boolean(q));
     });
+
+    if (!q) {
+        applySectionVisibility(activeDashboardSection);
+    }
 
     if (emptyMsg) {
         emptyMsg.style.display = (q && totalMatches === 0) ? 'block' : 'none';
@@ -3561,20 +3575,7 @@ function clearAllSettingsSearch() {
 const SECTION_ORDER = ['console', 'main', 'controls', 'visual', 'system', 'all'];
 let activeDashboardSection = 'console';
 
-function switchDashboardSection(section, btnEl) {
-    activeDashboardSection = section;
-    const tabs = document.querySelectorAll('#sectionTabs .tb');
-    tabs.forEach(t => {
-        const isMatch = btnEl ? (t === btnEl) : (t.getAttribute('data-section') === section);
-        t.classList.toggle('active', isMatch);
-    });
-
-    const searchBar = document.getElementById('allSearchBar');
-    if (searchBar) {
-        searchBar.style.display = (section === 'all') ? 'flex' : 'none';
-        if (section !== 'all') clearAllSettingsSearch();
-    }
-
+function applySectionVisibility(section) {
     const grid = document.querySelector('.settings-grid');
     if (grid) {
         grid.classList.toggle('single-view', section !== 'all');
@@ -3598,6 +3599,24 @@ function switchDashboardSection(section, btnEl) {
         }
         card.classList.toggle('section-hidden', !visible);
     });
+}
+
+function switchDashboardSection(section, btnEl) {
+    activeDashboardSection = section;
+    const tabs = document.querySelectorAll('#sectionTabs .tb');
+    tabs.forEach(t => {
+        const isMatch = btnEl ? (t === btnEl) : (t.getAttribute('data-section') === section);
+        t.classList.toggle('active', isMatch);
+    });
+
+    const input = document.getElementById('allSettingsSearch');
+    if (input && input.value.trim()) {
+        input.value = '';
+        filterAllSettings('');
+        return;
+    }
+
+    applySectionVisibility(section);
 }
 
 // Mobile horizontal swipe between tabs (ignores sliders, inputs, and modals)
