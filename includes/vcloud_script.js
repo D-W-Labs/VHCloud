@@ -1616,6 +1616,12 @@ function generateConfigInputs(){
         group.forEach(k => row.appendChild(makeField(k)));
         other.appendChild(row);
     });
+
+    renderPinnedControls();
+    const searchEl = document.getElementById('allSettingsSearch');
+    if (searchEl && searchEl.value) {
+        filterAllSettings(searchEl.value);
+    }
 }
 
 // Helper to sync Brutal pink slider fill (--v)
@@ -1648,7 +1654,6 @@ function updateSliderUI(sliderKey, newValue) {
                 rangeInput.value = newValue;
                 updateRangeFill(rangeInput);
             }
-            break;
         }
     }
 }
@@ -1671,6 +1676,20 @@ function makeField(key) {
     }
     label.appendChild(labelText);
 
+    const pinBtn = document.createElement("button");
+    pinBtn.type = "button";
+    const pinnedNow = getPinnedControls().includes(key);
+    pinBtn.className = "pin-star-btn" + (pinnedNow ? " is-pinned" : "");
+    pinBtn.setAttribute("data-pin-key", key);
+    pinBtn.textContent = pinnedNow ? "★" : "☆";
+    pinBtn.title = pinnedNow ? "Unpin from Console" : "Pin to Console";
+    pinBtn.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        togglePinControl(key);
+    };
+    label.appendChild(pinBtn);
+
     let input;
     
     if(meta && meta.type === "select") {
@@ -1687,6 +1706,9 @@ function makeField(key) {
         input.onchange = (e) => {
             const val = e.target.value;
             configObj[key] = isNaN(val) ? val : Number(val);
+            document.querySelectorAll('[data-setting-key="' + key + '"] select').forEach(s => {
+                if (s !== e.target) s.value = val;
+            });
             if (key === "V24") {
                 labelText.style.color = Number(val) !== 0 ? "#e74c3c" : "";
             }
@@ -2405,6 +2427,8 @@ else if(meta && meta.type === "ukeyselect") {
     
     const wrap = document.createElement("div");
     wrap.style.marginBottom = "12px";
+    wrap.setAttribute("data-setting-key", key);
+    wrap.setAttribute("data-setting-label", (settingLabels[key] || key).toLowerCase());
     wrap.appendChild(label);
     if(input) wrap.appendChild(input);
     return wrap;
@@ -3046,6 +3070,7 @@ function initializeServerSelect() {
     // Always keep mainContent visible so Manual Connection Setup remains accessible offline
     document.getElementById('noConfigInfo').style.display = 'none';
     document.getElementById('mainContent').style.display = 'block';
+    updateQuickStartCard(Boolean(hasConfig));
 
     if (!hasConfig) {
         currentBroker = null;
@@ -3386,6 +3411,139 @@ function autoSaveConfig() {
     saveLastConfig();
 }
 
+// ===== Quick Start Card, Pinned Controls & All-View Search =====
+const PINNED_CONTROLS_KEY = 'vcloud_pinned_controls';
+const QUICKSTART_DISMISSED_KEY = 'vcloud_quickstart_dismissed';
+
+function updateQuickStartCard(isConfigured) {
+    const card = document.getElementById('quickStartCard');
+    if (!card) return;
+    const dismissed = localStorage.getItem(QUICKSTART_DISMISSED_KEY) === '1';
+    card.style.display = (!isConfigured && !dismissed) ? 'block' : 'none';
+}
+
+function dismissQuickStart() {
+    localStorage.setItem(QUICKSTART_DISMISSED_KEY, '1');
+    const card = document.getElementById('quickStartCard');
+    if (card) card.style.display = 'none';
+}
+
+function getPinnedControls() {
+    try {
+        const raw = JSON.parse(localStorage.getItem(PINNED_CONTROLS_KEY) || '[]');
+        return Array.isArray(raw) ? raw.filter(k => typeof k === 'string') : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+function savePinnedControls(list) {
+    localStorage.setItem(PINNED_CONTROLS_KEY, JSON.stringify(list));
+}
+
+function togglePinControl(key) {
+    let pinned = getPinnedControls();
+    if (pinned.includes(key)) {
+        pinned = pinned.filter(k => k !== key);
+    } else {
+        pinned.push(key);
+    }
+    savePinnedControls(pinned);
+    document.querySelectorAll('.pin-star-btn[data-pin-key="' + key + '"]').forEach(btn => {
+        const isNow = pinned.includes(key);
+        btn.classList.toggle('is-pinned', isNow);
+        btn.textContent = isNow ? '★' : '☆';
+        btn.title = isNow ? 'Unpin from Console' : 'Pin to Console';
+    });
+    renderPinnedControls();
+}
+
+function clearPinnedControls() {
+    savePinnedControls([]);
+    document.querySelectorAll('.pin-star-btn').forEach(btn => {
+        btn.classList.remove('is-pinned');
+        btn.textContent = '☆';
+        btn.title = 'Pin to Console';
+    });
+    renderPinnedControls();
+}
+
+function renderPinnedControls() {
+    const card = document.getElementById('pinnedControlsCard');
+    const body = document.getElementById('pinnedControlsBody');
+    if (!card || !body) return;
+
+    const pinned = getPinnedControls();
+    body.innerHTML = '';
+
+    if (pinned.length === 0) {
+        card.style.display = 'none';
+        return;
+    }
+
+    pinned.forEach(k => {
+        body.appendChild(makeField(k));
+    });
+
+    const shouldShow = (activeDashboardSection === 'console' || activeDashboardSection === 'all');
+    card.style.display = shouldShow ? '' : 'none';
+    card.classList.toggle('section-hidden', !shouldShow);
+}
+
+function filterAllSettings(rawQuery) {
+    const q = (rawQuery || '').trim().toLowerCase();
+    const clearBtn = document.getElementById('allSearchClearBtn');
+    const emptyMsg = document.getElementById('allSearchEmpty');
+    if (clearBtn) clearBtn.style.display = q ? 'inline-flex' : 'none';
+
+    const settingCards = document.querySelectorAll('[data-section-card="main"], [data-section-card="controls"], [data-section-card="system"]');
+    let totalMatches = 0;
+
+    settingCards.forEach(card => {
+        const fields = card.querySelectorAll('[data-setting-key]');
+        let cardMatches = 0;
+        fields.forEach(field => {
+            const label = field.getAttribute('data-setting-label') || '';
+            const key = (field.getAttribute('data-setting-key') || '').toLowerCase();
+            const match = !q || label.includes(q) || key.includes(q);
+            field.classList.toggle('search-hidden', !match);
+            if (match) cardMatches++;
+        });
+        card.querySelectorAll('.setting-row').forEach(row => {
+            const anyVis = Array.from(row.children).some(ch => !ch.classList.contains('search-hidden'));
+            row.classList.toggle('search-hidden', !anyVis);
+        });
+        card.querySelectorAll('.timing-box').forEach(box => {
+            const anyVis = Array.from(box.querySelectorAll('[data-setting-key]')).some(ch => !ch.classList.contains('search-hidden'));
+            box.classList.toggle('search-hidden', !anyVis);
+        });
+        card.querySelectorAll('.timing-compare-grid').forEach(g => {
+            const anyVis = Array.from(g.querySelectorAll('.timing-box')).some(b => !b.classList.contains('search-hidden'));
+            g.classList.toggle('search-hidden', !anyVis);
+        });
+        card.classList.toggle('search-hidden', Boolean(q) && cardMatches === 0);
+        totalMatches += cardMatches;
+    });
+
+    const visualCard = document.querySelector('[data-section-card="visual"]');
+    if (visualCard) {
+        const visualKeywords = 'visual profile fov offset color quickbot';
+        const matchVisual = !q || visualKeywords.includes(q);
+        visualCard.classList.toggle('search-hidden', Boolean(q) && !matchVisual);
+        if (q && matchVisual) totalMatches++;
+    }
+
+    if (emptyMsg) {
+        emptyMsg.style.display = (q && totalMatches === 0) ? 'block' : 'none';
+    }
+}
+
+function clearAllSettingsSearch() {
+    const input = document.getElementById('allSettingsSearch');
+    if (input) input.value = '';
+    filterAllSettings('');
+}
+
 // Dashboard section filter tabs
 const SECTION_ORDER = ['console', 'main', 'controls', 'visual', 'system', 'all'];
 let activeDashboardSection = 'console';
@@ -3398,17 +3556,27 @@ function switchDashboardSection(section, btnEl) {
         t.classList.toggle('active', isMatch);
     });
 
+    const searchBar = document.getElementById('allSearchBar');
+    if (searchBar) {
+        searchBar.style.display = (section === 'all') ? 'flex' : 'none';
+        if (section !== 'all') clearAllSettingsSearch();
+    }
+
     const grid = document.querySelector('.settings-grid');
     if (grid) {
         grid.classList.toggle('single-view', section !== 'all');
         grid.classList.toggle('is-focused-one', section !== 'all' && section !== 'console');
     }
 
+    const hasPinned = getPinnedControls().length > 0;
     const cards = document.querySelectorAll('[data-section-card]');
     cards.forEach(card => {
         const cardSection = card.getAttribute('data-section-card');
         let visible = false;
-        if (section === 'all') {
+        if (cardSection === 'pinned') {
+            visible = hasPinned && (section === 'console' || section === 'all');
+            card.style.display = visible ? '' : 'none';
+        } else if (section === 'all') {
             visible = true;
         } else if (section === 'console') {
             visible = (cardSection === 'profile' || cardSection === 'actions');

@@ -101,6 +101,28 @@
             </div>
         </div>
 
+        <div id="quickStartCard" class="card blk quickstart-card" style="display:none;">
+            <div class="card-head-row" style="margin-bottom:8px;">
+                <span class="card-head-title">⚡ Quick Start</span>
+                <button type="button" class="blk sq qs-close-btn" onclick="dismissQuickStart()" aria-label="Dismiss Quick Start">×</button>
+            </div>
+            <ol class="qs-steps">
+                <li><strong>Connect:</strong> Scan your PC's QR code or enter IP &amp; Topic in Setup.</li>
+                <li><strong>Pick a Profile:</strong> Choose a preset from <em>Online</em> or <em>Cloud Profiles</em>.</li>
+                <li><strong>Go Live:</strong> Keep <em>Autosave</em> ON — changes apply in real time.</li>
+            </ol>
+            <div class="qs-actions">
+                <button type="button" class="blk sq btn-save-yellow" onclick="scanQrConnection()">📷 Scan QR</button>
+                <button type="button" class="blk sq btn-cobalt" onclick="toggleConnSetup()">⚙️ Manual Setup</button>
+            </div>
+        </div>
+
+        <div id="allSearchBar" class="blk all-search-bar" style="display:none;">
+            <input id="allSettingsSearch" type="search" placeholder="Search settings (FOV, HeadSens, Delay, Sound...)" oninput="filterAllSettings(this.value)" autocomplete="off">
+            <button type="button" id="allSearchClearBtn" class="blk sq all-search-clear" onclick="clearAllSettingsSearch()" style="display:none;" aria-label="Clear search">×</button>
+        </div>
+        <div id="allSearchEmpty" class="blk all-search-empty" style="display:none;">No settings match your search.</div>
+
         <div class="settings-grid">
             <div class="card blk" data-section-card="profile">
                 <div class="conn-top-row">
@@ -204,6 +226,14 @@
             <div class="section-block" data-section-card="actions">
                 <div class="brutal-section-label"><span>Quick actions</span></div>
                 <div id="swButtons"></div>
+            </div>
+
+            <div id="pinnedControlsCard" class="card blk" data-section-card="pinned" style="display:none;">
+                <div class="card-head-row">
+                    <span class="card-head-title">★ Pinned Controls</span>
+                    <button type="button" class="blk sq pin-clear-btn" onclick="clearPinnedControls()" title="Unpin all">Clear</button>
+                </div>
+                <div id="pinnedControlsBody"></div>
             </div>
 
             <div class="card blk" data-section-card="main">
