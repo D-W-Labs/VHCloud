@@ -36,6 +36,15 @@
         </div>
     </header>
 
+    <div id="apkInstallBanner" class="blk" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;margin-bottom:10px;font-size:12px;line-height:1.35;">
+        <span>Tired of opening this page or scanning QR every time? Install the app — one-time setup.</span>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <a href="VHCloud-online.apk" download class="blk sq btn-save-yellow" style="padding:5px 10px;font-size:12px;text-decoration:none;white-space:nowrap;">Install App</a>
+            <button type="button" class="blk sq" onclick="document.getElementById('apkInstallBanner').style.display='none'" aria-label="Dismiss" style="padding:5px 8px;font-size:12px;">×</button>
+        </div>
+    </div>
+    <script>if (window.AndroidQR) { var b = document.getElementById('apkInstallBanner'); if (b) b.style.display = 'none'; }</script>
+
     <div id="noConfigInfo" style="display: none;"></div>
 
     <div id="mainContent">
