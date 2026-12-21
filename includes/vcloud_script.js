@@ -3542,6 +3542,10 @@ function filterAllSettings(rawQuery) {
         if (q && matchVisual) totalMatches++;
     }
 
+    document.querySelectorAll('[data-section-card="profile"], [data-section-card="actions"], [data-section-card="pinned"]').forEach(card => {
+        card.classList.toggle('search-hidden', Boolean(q));
+    });
+
     if (emptyMsg) {
         emptyMsg.style.display = (q && totalMatches === 0) ? 'block' : 'none';
     }
