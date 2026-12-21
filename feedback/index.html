@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>VC0N3 · Feedback &amp; Bug Report</title>
+    <link rel="icon" type="image/png" href="../includes/vh_logo.png">
+    <link rel="stylesheet" href="../includes/vcloud_style.css">
+    <style>
+        .fb-wrap { max-width: 640px; margin: 0 auto; }
+        .fb-type-row { display: flex; gap: 10px; margin-bottom: 14px; }
+        .fb-type-btn { flex: 1; padding: 10px 12px; font-weight: 700; cursor: pointer; text-align: center; }
+        .fb-type-btn.is-active { background: #ffe600; color: #0a0a0a; }
+        .fb-field { margin-bottom: 12px; }
+        .fb-field label { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; margin-bottom: 5px; }
+        .fb-field input[type="text"],
+        .fb-field textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            font-family: inherit;
+            font-size: 14px;
+            border: 2px solid #0a0a0a;
+            background: #fff;
+            color: #0a0a0a;
+            outline: none;
+        }
+        .fb-field textarea { min-height: 130px; resize: vertical; line-height: 1.45; }
+        .fb-check { display: flex; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 14px; cursor: pointer; }
+        .fb-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+        .fb-actions button, .fb-actions a { flex: 1; min-width: 140px; padding: 11px 14px; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+        .fb-status { margin-top: 12px; padding: 10px 12px; font-size: 13px; display: none; }
+        .fb-back { text-decoration: none; padding: 6px 12px; font-size: 12px; font-weight: 700; }
+    </style>
+</head>
+<body>
+<div class="container fb-wrap">
+    <header class="brutal-header">
+        <a href="../" class="blk brutal-logo" style="text-decoration:none;color:inherit;">
+            <img src="../includes/vh_logo.png" alt="VC0N3" class="brutal-logo-img">
+            <span>VC0N3</span>
+        </a>
+        <a href="../" class="blk sq fb-back">← Back</a>
+    </header>
+
+    <div class="card blk">
+        <div class="card-head-row" style="margin-bottom:12px;">
+            <span class="card-head-title">Feedback &amp; Bug Report</span>
+            <span class="brutal-tag-pill brutal-tag-pink">REPORT</span>
+        </div>
+
+        <div class="fb-type-row">
+            <button type="button" id="btnTypeBug" class="blk sq fb-type-btn is-active" onclick="setReportType('bug')">🐛 Bug Report</button>
+            <button type="button" id="btnTypeFeedback" class="blk sq fb-type-btn" onclick="setReportType('feedback')">💡 Feedback / Idea</button>
+        </div>
+
+        <form id="fbForm" onsubmit="submitToGitHub(event)">
+            <div class="fb-field">
+                <label for="fbTitle">Title *</label>
+                <input id="fbTitle" type="text" maxlength="120" required placeholder="Short summary of the bug or idea...">
+            </div>
+
+            <div class="fb-field">
+                <label for="fbDetails">Details *</label>
+                <textarea id="fbDetails" required placeholder="What happened, what did you expect, or what would you like to see improved?"></textarea>
+            </div>
+
+            <div class="fb-field">
+                <label for="fbContact">Your Name / Handle (optional)</label>
+                <input id="fbContact" type="text" maxlength="80" placeholder="e.g. @username (Telegram / Discord / GitHub)">
+            </div>
+
+            <label class="fb-check">
+                <input id="fbIncludeEnv" type="checkbox" checked>
+                <span>Include device &amp; app info (helps fix bugs faster)</span>
+            </label>
+
+            <div class="fb-actions">
+                <button type="submit" class="blk sq btn-save-yellow">Submit on GitHub</button>
+                <button type="button" class="blk sq btn-cobalt" onclick="copyReport()">Copy Report</button>
+            </div>
+        </form>
+
+        <div id="fbStatus" class="blk fb-status"></div>
+    </div>
+
+    <footer class="site-footer blk">
+        <span>Reports go to <a href="https://github.com/D-W-Labs/VHCloud/issues" target="_blank" rel="noopener noreferrer">D-W-Labs/VHCloud Issues</a></span>
+    </footer>
+</div>
+
+<script>
+    const REPO_ISSUES_URL = 'https://github.com/D-W-Labs/VHCloud/issues/new';
+    let reportType = 'bug';
+
+    function setReportType(type) {
+        reportType = type === 'feedback' ? 'feedback' : 'bug';
+        document.getElementById('btnTypeBug').classList.toggle('is-active', reportType === 'bug');
+        document.getElementById('btnTypeFeedback').classList.toggle('is-active', reportType === 'feedback');
+    }
+
+    function showStatus(msg) {
+        const el = document.getElementById('fbStatus');
+        el.textContent = msg;
+        el.style.display = 'block';
+    }
+
+    function buildPayload() {
+        const titleRaw = document.getElementById('fbTitle').value.trim();
+        const details = document.getElementById('fbDetails').value.trim();
+        const contact = document.getElementById('fbContact').value.trim();
+        const includeEnv = document.getElementById('fbIncludeEnv').checked;
+
+        if (!titleRaw || !details) {
+            showStatus('Please fill in both Title and Details.');
+            return null;
+        }
+
+        const prefix = reportType === 'bug' ? '[Bug] ' : '[Feedback] ';
+        const title = prefix + titleRaw;
+
+        const lines = [
+            '### ' + (reportType === 'bug' ? 'Bug Description' : 'Feedback / Suggestion'),
+            details
+        ];
+
+        if (contact) {
+            lines.push('', '**From:** ' + contact);
+        }
+
+        if (includeEnv) {
+            const mode = window.AndroidQR ? 'Android APK (VHCloud-online)' : 'Web Browser';
+            lines.push(
+                '',
+                '### Environment',
+                '- **Mode:** ' + mode,
+                '- **Screen:** ' + window.innerWidth + 'x' + window.innerHeight,
+                '- **User-Agent:** ' + navigator.userAgent,
+                '- **Time:** ' + new Date().toISOString()
+            );
+        }
+
+        return {
+            title: title,
+            body: lines.join('\n'),
+            label: reportType === 'bug' ? 'bug' : 'enhancement'
+        };
+    }
+
+    function submitToGitHub(e) {
+        e.preventDefault();
+        const payload = buildPayload();
+        if (!payload) return;
+
+        const params = new URLSearchParams({
+            title: payload.title,
+            body: payload.body,
+            labels: payload.label
+        });
+        const url = REPO_ISSUES_URL + '?' + params.toString();
+        window.open(url, '_blank', 'noopener,noreferrer');
+        showStatus('Opened pre-filled report on GitHub — click "Create" there to submit!');
+    }
+
+    function copyReport() {
+        const payload = buildPayload();
+        if (!payload) return;
+        const text = payload.title + '\n\n' + payload.body;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function() {
+                showStatus('Copied! You can now paste and drop it anywhere.');
+            }, function() {
+                fallbackCopy(text);
+            });
+        } else {
+            fallbackCopy(text);
+        }
+    }
+
+    function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+            document.execCommand('copy');
+            showStatus('Copied! You can now paste and drop it anywhere.');
+        } catch (err) {
+            showStatus('Could not copy automatically — please select and copy your text.');
+        }
+        document.body.removeChild(ta);
+    }
+</script>
+</body>
+</html>
