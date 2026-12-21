@@ -3649,6 +3649,27 @@ function clearAllSettingsSearch() {
     filterAllSettings('');
 }
 
+function openDefaultTheme() {
+    const base = 'https://braineebug.github.io/vcloud/vcloud_one.html';
+    const manual = loadManualConnection();
+    const ip = manual.ip || getUrlParameter('ip') || '';
+    const port = manual.mqtt_WSPort || getUrlParameter('mqtt_WSPort') || getUrlParameter('port') || '1884';
+    const topic = manual.mqtt_Topic || getUrlParameter('mqtt_Topic') || '';
+    const user = manual.mqtt_User || getUrlParameter('mqtt_User') || '';
+    const pass = manual.mqtt_Pass || getUrlParameter('mqtt_Pass') || '';
+    let url = base;
+    if (ip || topic) {
+        const params = new URLSearchParams();
+        if (ip) params.set('ip', ip);
+        if (port) params.set('mqtt_WSPort', port);
+        if (topic) params.set('mqtt_Topic', topic);
+        params.set('mqtt_User', user);
+        params.set('mqtt_Pass', pass);
+        url += '#' + params.toString();
+    }
+    window.open(url, '_blank', 'noopener,noreferrer');
+}
+
 // Dashboard section filter tabs
 const SECTION_ORDER = ['console', 'main', 'controls', 'visual', 'system', 'all'];
 let activeDashboardSection = 'console';
