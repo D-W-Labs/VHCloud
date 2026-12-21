@@ -1659,6 +1659,15 @@ function updateSliderUI(sliderKey, newValue) {
 }
 
 function makeField(key) {
+    const el = _makeFieldInner(key);
+    if (el) {
+        el.setAttribute("data-setting-key", key);
+        el.setAttribute("data-setting-label", (settingLabels[key] || key).toLowerCase());
+    }
+    return el;
+}
+
+function _makeFieldInner(key) {
     const meta = settingMeta[key];
     const label = document.createElement("label");
     
