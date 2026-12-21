@@ -981,6 +981,7 @@ function getRemoteSiteBase() {
 }
 
 function fetchProfileJsonViaBridgeOrFetch(url) {
+    const absUrl = new URL(url, window.location.href).href;
     if (window.AndroidNet && typeof window.AndroidNet.fetchText === 'function') {
         return new Promise((resolve, reject) => {
             const reqId = 'net_' + (++_androidNetSeq);
@@ -1000,12 +1001,12 @@ function fetchProfileJsonViaBridgeOrFetch(url) {
                     reject(err);
                 }
             };
-            window.AndroidNet.fetchText(reqId, url);
+            window.AndroidNet.fetchText(reqId, absUrl);
         });
     }
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timer = ctrl ? setTimeout(() => ctrl.abort(), 5500) : null;
-    return fetch(url, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+    return fetch(absUrl, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
         .then(res => {
             if (!res.ok) throw new Error('HTTP ' + res.status);
             return res.json();
@@ -1014,9 +1015,7 @@ function fetchProfileJsonViaBridgeOrFetch(url) {
 }
 
 function getProfileFetchUrl(relativePath) {
-    const isRealWebHost = window.location.protocol.startsWith('http') &&
-        window.location.hostname !== 'appassets.androidplatform.net';
-    const base = isRealWebHost ? '' : getRemoteSiteBase();
+    const base = getRemoteSiteBase();
     return base + relativePath + '?t=' + Date.now();
 }
 
