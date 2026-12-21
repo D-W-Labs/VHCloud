@@ -1,52 +1,239 @@
 <!DOCTYPE html>
-<html lang="en-US">
-  <head>
+<html lang="en">
+<head>
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-
-<!-- Begin Jekyll SEO tag v2.8.0 -->
-<title>vcloud | VCloud 0N3 (priv)</title>
-<meta name="generator" content="Jekyll v3.10.0" />
-<meta property="og:title" content="vcloud" />
-<meta property="og:locale" content="en_US" />
-<meta name="description" content="VCloud 0N3 (priv)" />
-<meta property="og:description" content="VCloud 0N3 (priv)" />
-<link rel="canonical" href="https://braineebug.github.io/vcloud/" />
-<meta property="og:url" content="https://braineebug.github.io/vcloud/" />
-<meta property="og:site_name" content="vcloud" />
-<meta property="og:type" content="website" />
-<meta name="twitter:card" content="summary" />
-<meta property="twitter:title" content="vcloud" />
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebSite","description":"VCloud 0N3 (priv)","headline":"vcloud","name":"vcloud","url":"https://braineebug.github.io/vcloud/"}</script>
-<!-- End Jekyll SEO tag -->
-
-    <link rel="stylesheet" href="/vcloud/assets/css/style.css?v=6076b2f9b072138157ea7859801d69a576f05f33">
-    <!-- start custom head snippets, customize with your own _includes/head-custom.html file -->
-
-<!-- Setup Google Analytics -->
-
-
-
-<!-- You can set your favicon here -->
-<!-- link rel="shortcut icon" type="image/x-icon" href="/vcloud/favicon.ico" -->
-
-<!-- end custom head snippets -->
-
-  </head>
-  <body>
-    <div class="container-lg px-3 my-5 markdown-body">
-      
-      <h1><a href="https://braineebug.github.io/vcloud/">vcloud</a></h1>
-      
-
-      <p>🕹️I think it’s Faster🕹️</p>
-
-
-      
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>VC0N3.GIT</title>
+    <link rel="icon" type="image/png" href="includes/vh_logo.png">
+    <link rel="stylesheet" href="includes/vcloud_style.css">
+    <script src="includes/mqtt.min.js"></script>
+</head>
+<body>
+<div id="textModal" class="modal">
+    <div class="modal-content blk">
+        <div class="modal-header">
+            <h2 id="modalTitle" class="modal-title-accent">VC0N3...</h2>
+            <div class="modal-header-actions">
+                <a id="localOpenLink" class="blk sq" href="#" style="display:none;">
+                    📂 View on PC
+                </a>
+                <button type="button" class="blk sq modal-close-btn" onclick="closeModal()">×</button>
+            </div>
+        </div>
+        <pre id="modalBody">Loading...</pre>
     </div>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/anchor-js/4.1.0/anchor.min.js" integrity="sha256-lZaRhKri35AyJSypXXs4o6OPFTbTmUoltBbDCbdzegg=" crossorigin="anonymous"></script>
-    <script>anchors.add();</script>
-  </body>
+</div>
+
+<div class="container">
+    <header class="brutal-header">
+        <div class="blk brutal-logo">
+            <img src="includes/vh_logo.png" alt="VH BrAiNee" class="brutal-logo-img">
+            <span>VC0N3</span>
+        </div>
+        <div class="blk brutal-live-pill" onclick="reconnectMQTT()" title="Tap to reconnect">
+            <span class="brutal-live-dot"></span>
+            <span id="infoStatus">INIT...</span>
+        </div>
+    </header>
+
+    <div id="apkInstallBanner" class="blk" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;margin-bottom:10px;font-size:12px;line-height:1.35;">
+        <span>Tired of opening this page or scanning QR every time? Install the app — one-time setup.</span>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <a href="VHCloud-online.apk" download class="blk sq btn-save-yellow" style="padding:5px 10px;font-size:12px;text-decoration:none;white-space:nowrap;">Install App</a>
+            <button type="button" class="blk sq" onclick="document.getElementById('apkInstallBanner').style.display='none'" aria-label="Dismiss" style="padding:5px 8px;font-size:12px;">×</button>
+        </div>
+    </div>
+    <script>if (window.AndroidQR) { var b = document.getElementById('apkInstallBanner'); if (b) b.style.display = 'none'; }</script>
+
+    <div id="noConfigInfo" style="display: none;"></div>
+
+    <div id="mainContent">
+        <div id="log" class="blk"><span>Initializing system...</span></div>
+
+        <div id="stickyTransmitBar" class="sticky-transmit-bar">
+            <div class="sticky-bar-content">
+                <div class="sticky-dock-actions">
+                    <button id="autoTransmitBtn" class="blk sq btn-auto-transmit">Autosave</button>
+                    <button id="mqttMonitorToggleBtn" class="blk sq btn-dock-action" onclick="openMqttMonitor()">Log</button>
+                    <button id="radioQuickIcon" class="blk sq btn-dock-action btn-dock-radio" onclick="openMusicPlayer()">Radio</button>
+                </div>
+                <nav id="sectionTabs" class="blk brutal-tabbar" aria-label="Dashboard Sections">
+                    <button type="button" class="tb active" data-section="console" onclick="switchDashboardSection('console', this)">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"></rect><rect x="13" y="4" width="7" height="7"></rect><rect x="4" y="13" width="7" height="7"></rect><rect x="13" y="13" width="7" height="7"></rect></svg>
+                        <span>Console</span>
+                    </button>
+                    <button type="button" class="tb" data-section="main" onclick="switchDashboardSection('main', this)">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"></path><rect x="14" y="5" width="4" height="4"></rect><rect x="6" y="15" width="4" height="4"></rect></svg>
+                        <span>Tuning</span>
+                    </button>
+                    <button type="button" class="tb" data-section="controls" onclick="switchDashboardSection('controls', this)">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12"></rect><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"></path></svg>
+                        <span>Keys</span>
+                    </button>
+                    <button type="button" class="tb" data-section="visual" onclick="switchDashboardSection('visual', this)">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path></svg>
+                        <span>Visual</span>
+                    </button>
+                    <button type="button" class="tb" data-section="system" onclick="switchDashboardSection('system', this)">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"></path></svg>
+                        <span>System</span>
+                    </button>
+                    <button type="button" class="tb" data-section="all" onclick="switchDashboardSection('all', this)">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"></path></svg>
+                        <span>All</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+
+        <div class="settings-grid">
+            <div class="card blk" data-section-card="profile">
+                <div class="conn-top-row">
+                    <div id="infoServerTopicWrap" class="conn-meta-wrap">
+                        <div id="infoServer" class="status-value status-broker"></div>
+                        <div id="infoTopic" class="status-value status-topic"></div>
+                    </div>
+                    <div id="connSetupContainer" class="conn-icon-actions">
+                        <button id="scanQrBtn" type="button" class="blk sq btn-qr-scan" onclick="scanQrConnection()" aria-label="Scan QR Code" title="Scan QR URL to auto-connect">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#0a0a0a" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M4 16v4h4M16 20h4v-4"></path><rect x="8" y="8" width="3" height="3"></rect><rect x="13" y="8" width="3" height="3"></rect><rect x="8" y="13" width="3" height="3"></rect><path d="M13 14h3v2"></path></svg>
+                        </button>
+                        <button id="profileDrawerBtn" type="button" class="blk sq btn-drawer-toggle" onclick="toggleProfileDrawer()" aria-label="Profile Tools" title="Save / Import / Export / Reset">
+                            📁
+                        </button>
+                        <button id="connSetupBtn" type="button" class="blk sq btn-gear" onclick="toggleConnSetup()" aria-label="Manual Connection Setup" title="Manual Connection Setup">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#0a0a0a" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"></path></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="connButtonsRow" class="conn-buttons-row" style="display:none;">
+                    <div id="protocolSwitchContainer" style="display:none; flex:1;">
+                        <button id="protocolSwitchBtn" onclick="switchProtocol()" class="blk sq btn-warn-full">
+                            ⚠️ Switch protocol
+                        </button>
+                    </div>
+                </div>
+
+                <div id="connSetupPanel" class="conn-setup-panel blk" style="display:none;">
+                    <small class="panel-hint">
+                        Enter plain values only (no "ip=" prefix etc.). Leave empty to keep URL value; save all empty to clear override.
+                    </small>
+                    <label>IP Address</label>
+                    <div class="profile-row">
+                        <input id="connIp" type="text" placeholder="e.g. 192.168.1.50" style="flex:1;">
+                    </div>
+                    <label>WebSocket Port (default 1884)</label>
+                    <div class="profile-row">
+                        <input id="connPort" type="text" placeholder="e.g. 1884" style="flex:1;">
+                    </div>
+                    <label>Topic</label>
+                    <div class="profile-row">
+                        <input id="connTopic" type="text" placeholder="e.g. home/livingroom" style="flex:1;">
+                    </div>
+                    <label>Username (optional)</label>
+                    <div class="profile-row">
+                        <input id="connUser" type="text" placeholder="only if your broker needs it" style="flex:1;">
+                    </div>
+                    <label>Password (optional)</label>
+                    <div class="profile-row">
+                        <input id="connPass" type="password" placeholder="only if your broker needs it" style="flex:1;">
+                    </div>
+                    <label>Online Profiles Website URL (optional)</label>
+                    <div class="profile-row">
+                        <input id="connProfilesUrl" type="text" placeholder="https://braineebug.github.io/vcloud/" style="flex:1;">
+                    </div>
+                    <div class="profile-row">
+                        <button class="blk sq btn-save" onclick="saveConnSetup()" style="flex:1;">Save &amp; Connect</button>
+                        <button class="blk sq" onclick="cancelConnSetup()" style="flex:1;">Cancel</button>
+                    </div>
+                    <div class="profile-row" style="margin-bottom:0;">
+                        <button class="blk sq btn-cobalt" onclick="exportConnectionSettings()" style="flex:1; font-size:11px;">Export Conn</button>
+                        <button class="blk sq btn-pink" onclick="importConnectionSettings()" style="flex:1; font-size:11px;">Import Conn</button>
+                    </div>
+                </div>
+
+                <div class="profile-row" style="margin-bottom:0;">
+                    <select id="profileSelect" class="blk sq-select" onchange="loadProfile()" style="flex: 2;">
+                        <option value="">-- Select Profile --</option>
+                    </select>
+                    <button class="blk sq btn-save-yellow" onclick="saveProfile()" title="Quick Save">Save</button>
+                    <button class="blk sq btn-delete" onclick="deleteProfile()" title="Delete">🗑️</button>
+                </div>
+
+                <div id="profileDrawer" class="profile-drawer" style="display:none;">
+                    <div class="profile-row">
+                        <input id="profileName" type="text" placeholder="Profile name..." style="flex: 2;">
+                        <button class="blk sq btn-save-yellow" onclick="saveProfile()">Save As</button>
+                    </div>
+                    <div class="profile-row">
+                        <button class="blk sq btn-save" onclick="syncOnlineProfiles(true)" style="flex: 1;">
+                            🔄 Sync Online Profiles
+                        </button>
+                    </div>
+                    <div class="profile-row">
+                        <button class="blk sq btn-cobalt" onclick="sendProfilesToBrAiNee()" style="flex: 1;">
+                            🚀 Send .JSON to @BrAiNee
+                        </button>
+                    </div>
+                    <div class="profile-row">
+                        <button class="blk sq btn-reset" onclick="resetToDefaults()" style="flex: 1;">
+                            🔄 Reset to Defaults
+                        </button>
+                    </div>
+                    <small class="card-footnote" style="margin-top:0;">
+                        Cloud Profiles: Export All → send .json to <a href="https://t.me/BrAiNee" target="_blank" rel="noopener noreferrer">@BrAiNee</a>.
+                    </small>
+                </div>
+            </div>
+
+            <div class="section-block" data-section-card="actions">
+                <div class="brutal-section-label"><span>Quick actions</span></div>
+                <div id="swButtons"></div>
+            </div>
+
+            <div class="card blk" data-section-card="main">
+                <div class="card-head-row">
+                    <span class="card-head-title">Tuning</span>
+                    <span class="brutal-tag-pill">MAIN</span>
+                </div>
+                <div id="mainSettings"></div>
+            </div>
+
+            <div class="card blk" data-section-card="controls">
+                <div class="card-head-row">
+                    <span class="card-head-title">Controls</span>
+                    <span class="brutal-tag-pill brutal-tag-pink">KEYS</span>
+                </div>
+                <div id="keySettings"></div>
+                <small class="card-footnote">Click a key name to test-press · Combos/MultiKeys aren't testable · Careful with DELETE.</small>
+            </div>
+
+            <div class="card blk" data-section-card="visual">
+                <div class="card-head-row">
+                    <span class="card-head-title">Visual Profile</span>
+                    <span class="brutal-tag-pill brutal-tag-cobalt">FOV</span>
+                </div>
+                <div class="offset-container">
+                    <div id="fovSettings"></div>
+                </div>
+            </div>
+
+            <div class="card blk" data-section-card="system">
+                <div class="card-head-row">
+                    <span class="card-head-title">System</span>
+                    <span class="brutal-tag-pill brutal-tag-mint">SYS</span>
+                </div>
+                <div id="configInputs"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="site-footer blk">
+        <span>&copy; 2026 by BrAiNee · Experimental testing environment</span>
+    </footer>
+</div>
+
+<script src="includes/offline_data.js"></script>
+<script src="includes/vcloud_script.js"></script>
+</body>
 </html>
