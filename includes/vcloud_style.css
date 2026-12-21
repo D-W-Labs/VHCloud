@@ -143,7 +143,7 @@ body {
 }
 
 body.is-android-apk {
-    padding-top: max(36px, calc(12px + env(safe-area-inset-top)));
+    padding-top: max(64px, calc(24px + env(safe-area-inset-top)));
 }
 
 .container {
