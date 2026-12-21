@@ -3361,8 +3361,86 @@ function resetToDefaults() {
     }
 }
 
+// ===== Undo / Redo Config History =====
+const MAX_CONFIG_HISTORY = 40;
+let configHistory = [];
+let configHistoryIndex = -1;
+let _isApplyingHistory = false;
+
+function updateUndoRedoButtons() {
+    const undoBtn = document.getElementById('undoConfigBtn');
+    const redoBtn = document.getElementById('redoConfigBtn');
+    if (undoBtn) undoBtn.disabled = configHistoryIndex <= 0;
+    if (redoBtn) redoBtn.disabled = configHistoryIndex < 0 || configHistoryIndex >= configHistory.length - 1;
+}
+
+function initConfigHistory() {
+    const snap = JSON.stringify(configObj);
+    configHistory = [snap];
+    configHistoryIndex = 0;
+    updateUndoRedoButtons();
+}
+
+function recordConfigHistory() {
+    if (_isApplyingHistory) return;
+    const snap = JSON.stringify(configObj);
+    if (configHistoryIndex >= 0 && configHistory[configHistoryIndex] === snap) return;
+    configHistory = configHistory.slice(0, configHistoryIndex + 1);
+    configHistory.push(snap);
+    if (configHistory.length > MAX_CONFIG_HISTORY) {
+        configHistory.shift();
+    }
+    configHistoryIndex = configHistory.length - 1;
+    updateUndoRedoButtons();
+}
+
+function applyHistoryState(index, actionLabel) {
+    const snap = configHistory[index];
+    if (!snap) return;
+    _isApplyingHistory = true;
+    try {
+        replaceConfigObj(JSON.parse(snap));
+        generateSWButtons();
+        generateConfigInputs();
+        saveLastConfig();
+        if (autoTransmitEnabled) sendConfig();
+        log(actionLabel);
+    } finally {
+        _isApplyingHistory = false;
+        updateUndoRedoButtons();
+    }
+}
+
+function undoConfig() {
+    if (configHistoryIndex <= 0) return;
+    configHistoryIndex--;
+    applyHistoryState(configHistoryIndex, '↶ Undo applied');
+}
+
+function redoConfig() {
+    if (configHistoryIndex < 0 || configHistoryIndex >= configHistory.length - 1) return;
+    configHistoryIndex++;
+    applyHistoryState(configHistoryIndex, '↷ Redo applied');
+}
+
+document.addEventListener('keydown', function(e) {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+        const key = e.key.toLowerCase();
+        if (key === 'z' && !e.shiftKey) {
+            e.preventDefault();
+            undoConfig();
+        } else if (key === 'y' || (key === 'z' && e.shiftKey)) {
+            e.preventDefault();
+            redoConfig();
+        }
+    }
+});
+
 // ===== Auto-Save/Load Last Config =====
 function saveLastConfig() {
+    recordConfigHistory();
     try {
         localStorage.setItem('vcloud_last_config', JSON.stringify(configObj));
         localStorage.setItem('vcloud_last_profile', document.getElementById('profileSelect').value);
@@ -3661,6 +3739,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Letzte Konfiguration laden
     const restored = loadLastConfig();
+    initConfigHistory();
     
     selectServer();
     initProtocolSwitchButton();

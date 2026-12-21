@@ -1675,3 +1675,15 @@ pre {
     font-weight: 700;
 }
 .search-hidden { display: none !important; }
+
+.btn-undo-redo {
+    min-width: 36px;
+    padding: 0 8px !important;
+    font-size: 16px !important;
+    line-height: 1;
+}
+.btn-undo-redo:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+    transform: none !important;
+}

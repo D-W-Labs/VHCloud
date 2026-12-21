@@ -69,6 +69,8 @@
             <div class="sticky-bar-content">
                 <div class="sticky-dock-actions">
                     <button id="autoTransmitBtn" class="blk sq btn-auto-transmit">Autosave</button>
+                    <button type="button" id="undoConfigBtn" class="blk sq btn-dock-action btn-undo-redo" onclick="undoConfig()" disabled title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
+                    <button type="button" id="redoConfigBtn" class="blk sq btn-dock-action btn-undo-redo" onclick="redoConfig()" disabled title="Redo (Ctrl+Y)" aria-label="Redo">↷</button>
                     <button id="mqttMonitorToggleBtn" class="blk sq btn-dock-action" onclick="openMqttMonitor()">Log</button>
                     <button id="radioQuickIcon" class="blk sq btn-dock-action btn-dock-radio" onclick="openMusicPlayer()">Radio</button>
                 </div>
